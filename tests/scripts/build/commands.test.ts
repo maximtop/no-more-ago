@@ -104,7 +104,7 @@ describe('build commands', () => {
                     expect(manifest.minimum_chrome_version).toBeUndefined();
                 } else if (browser === BROWSER.SAFARI) {
                     expect(manifest.browser_specific_settings).toEqual({
-                        safari: { strict_min_version: '16.4' },
+                        safari: { strict_min_version: '17.0' },
                     });
                     expect(manifest.minimum_chrome_version).toBeUndefined();
                 } else {

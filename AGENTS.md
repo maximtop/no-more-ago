@@ -86,7 +86,7 @@ a macOS app that embeds the Safari build.
   hostnames, numbers, format patterns — never another translated string.
 - **Testing:** Vitest with JSDOM and offline HTML fixtures.
 - **Static checks:** ESLint with type-aware TypeScript and JSDoc rules.
-- **Browser targets:** Chrome, Firefox, Edge, and Safari 16.4+ on macOS. The
+- **Browser targets:** Chrome, Firefox, Edge, and Safari 17+ on macOS. The
   Safari WebExtension is wrapped by the Xcode project in `safari/macos` and
   shipped through the Mac App Store.
 - **Permissions:** `<all_urls>` is intentional so the universal HTTP(S)
@@ -175,11 +175,12 @@ Run commands from the repository root.
 | `pnpm dev chrome --watch` | Watch and rebuild the Chrome development artifact. |
 | `pnpm dev firefox --watch` | Watch and rebuild the Firefox development artifact. |
 | `pnpm dev edge --watch` | Watch and rebuild the Edge development artifact. |
-| `pnpm release` | Build release artifacts for all browser targets. |
+| `pnpm release` | Build Chrome, Firefox, and Edge release artifacts. |
 | `pnpm release chrome` | Build the Chrome release artifact. |
 | `pnpm release firefox` | Build the Firefox release artifact. |
 | `pnpm release edge` | Build the Edge release artifact. |
 | `pnpm dev safari` | Build the Safari WebExtension resources only. |
+| `pnpm release safari` | Build the Safari resources for the App Store archive. |
 | `pnpm safari:build` | Build and validate the local macOS app; needs Xcode. |
 | `pnpm safari:archive --unsigned` | Build and validate the unsigned App Store archive. |
 | `pnpm lint` | Run ESLint, formatting rules, and JSDoc checks. |

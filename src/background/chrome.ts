@@ -2,7 +2,6 @@
  * @file Chrome API wiring for the background application and runtime messages.
  */
 
-import { DIAGNOSTIC_BROWSER_FAMILY } from '../shared/diagnostics/contracts';
 import { OPTIONS_PAGE_FILE, POPUP_PAGE_FILE } from '../shared/extension-files';
 import {
     CLEAR_DIAGNOSTICS_MESSAGE,
@@ -43,6 +42,7 @@ import { parseHttpUrl } from '../shared/url/http';
 
 import { BackgroundApplication } from './application';
 import { LIFECYCLE_REASON, type SettingsBroadcast } from './application/contracts';
+import { browserFamilyFromUserAgent } from './diagnostics/browser-family';
 import { DiagnosticJournal, type DiagnosticStorage } from './diagnostics/journal';
 import { DocumentActivationCoordinator } from './runtime/document-activation';
 import {
@@ -53,7 +53,6 @@ import { SettingsService, type SettingsStorage } from './settings/service';
 
 import type { ScriptingRuntime } from './runtime/scripting';
 import type { TabsRuntime } from './runtime/tabs';
-import type { DiagnosticBrowserFamily } from '../shared/diagnostics/events';
 import type {
     UnavailablePopupState,
     UnavailableSitesState,
@@ -177,13 +176,7 @@ function installApplication(): BackgroundApplication | undefined {
             tabs,
         });
     }
-    const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-    let browserFamily: DiagnosticBrowserFamily = DIAGNOSTIC_BROWSER_FAMILY.OTHER;
-    if (/Firefox|FxiOS/iu.test(userAgent)) {
-        browserFamily = DIAGNOSTIC_BROWSER_FAMILY.FIREFOX;
-    } else if (/Chrome|Chromium|Edg|OPR/iu.test(userAgent)) {
-        browserFamily = DIAGNOSTIC_BROWSER_FAMILY.CHROMIUM;
-    }
+    const browserFamily = browserFamilyFromUserAgent(typeof navigator === 'undefined' ? '' : navigator.userAgent);
     let extensionVersion: string | undefined;
     try {
         extensionVersion = chrome.runtime?.getManifest?.().version;

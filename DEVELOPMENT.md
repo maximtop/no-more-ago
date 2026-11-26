@@ -21,8 +21,8 @@ Store upload/publish commands and CI deployment workflows are separate:
 
 Rspack supports Chrome, Edge, Firefox, and Safari and writes
 `dist/dev/<browser>` or `dist/release/<browser>`, with matching ZIPs.
-Development includes source maps; release omits them. Safari runs only inside
-the macOS app built from `safari/macos`; see
+Development includes source maps; release omits them. The Mac App Store build
+wraps the Safari output in the macOS app built from `safari/macos`; see
 [Build the Safari App](#build-the-safari-app).
 
 
@@ -61,11 +61,10 @@ Install these tools before working on the project:
 
 - Node.js 24.x. The supported engine range is `>=24 <25`.
 - pnpm 11.18.0, installed directly. Do not use Corepack.
-- Git with access to the private
-  `git@github.com:maximtop/no-more-ago.git` repository.
-- Chrome or Edge 111+, or Firefox 128+, for manual extension testing.
+- Git.
+- Chrome or Edge 111+, or Firefox 140+, for manual extension testing.
 - GNU Make only if you want to use the optional Makefile aliases.
-- macOS with Xcode 26 and Safari 16.4+ only for the Safari app.
+- macOS 12+ with Xcode 26 and Safari 17+ only for the Safari target.
 - Go 1.26+ with `go-webext` only for the optional
   [local store commands](#local-store-commands).
 
@@ -120,8 +119,8 @@ Start a watch build for one browser:
 pnpm dev chrome --watch
 ~~~
 
-Replace `chrome` with `firefox` or `edge` when needed. Watch mode accepts
-exactly one development browser. A successful initial build reports a
+Replace `chrome` with `firefox`, `edge`, or `safari` when needed. Watch mode
+accepts exactly one development browser. A successful initial build reports a
 `build` event with `"status":"success"`.
 
 Load the generated extension:
@@ -132,6 +131,11 @@ Load the generated extension:
   **Load unpacked**, and select `dist/dev/edge`.
 - Firefox: open `about:debugging#/runtime/this-firefox`, choose
   **Load Temporary Add-on**, and select `dist/dev/firefox/manifest.json`.
+- Safari 18.4 or later: turn on **Show features for web developers** in
+  **Settings → Advanced**, then choose **Add Temporary Extension…** in
+  **Settings → Developer** and select `dist/dev/safari`. Earlier versions
+  load the extension only from the macOS app; see
+  [Build the Safari App](#build-the-safari-app).
 
 Rspack updates the files and matching ZIP after each successful watch build.
 Reload the extension and the page under test when browser state does not update
@@ -174,6 +178,7 @@ The development build includes source maps.
 | `pnpm dev chrome --watch` | Watch Chrome. |
 | `pnpm dev firefox --watch` | Watch Firefox. |
 | `pnpm dev edge --watch` | Watch Edge. |
+| `pnpm dev safari --watch` | Watch the Safari WebExtension resources. |
 | `pnpm dev --help` | Show browser choices and watch syntax. |
 
 Unpacked builds are written to `dist/dev/<browser>`. Matching ZIP files are
@@ -181,8 +186,12 @@ written to `dist/dev/<browser>.zip`.
 
 ### Build the Safari App
 
-Safari loads the extension only from a macOS app. Build, ad-hoc sign, and
-validate the local app:
+The Mac App Store ships the extension inside a macOS app, and Safari before
+18.4 loads it only from that app. For everyday work on Safari 18.4 or later,
+the temporary extension in [Run the Extension](#run-the-extension) is the
+faster loop: `pnpm dev safari --watch` plus a reload, with no Xcode build.
+
+Build, ad-hoc sign, and validate the local app:
 
 ~~~sh
 pnpm safari:build
@@ -264,7 +273,9 @@ independently, so a bridge-specific browser rejection does not prevent the core
 runtime from registering. Registered `MAIN`-world content scripts need only
 Chrome or Edge 102 or later; the Chrome and Edge builds set their floor at 111
 because the shared theme uses `oklch()` and `color-mix()`. Firefox builds
-require version 128 or later.
+require version 140 or later. The Safari build requires Safari 17, the first
+version whose `scripting.executeScript` reports the frame of each injection
+result.
 
 The Facebook bridge installs bounded page-transport wrappers in an inert state.
 The isolated runtime uses the shared controller's activity lifecycle to send
@@ -434,10 +445,12 @@ The Makefile wraps pnpm builds; `make start [browser]` enables watch mode.
 | `make dev chrome` | `pnpm dev chrome` |
 | `make dev firefox` | `pnpm dev firefox` |
 | `make dev edge` | `pnpm dev edge` |
+| `make dev safari` | `pnpm dev safari` |
 | `make release` | `pnpm release` |
 | `make release chrome` | `pnpm release chrome` |
 | `make release firefox` | `pnpm release firefox` |
 | `make release edge` | `pnpm release edge` |
+| `make release safari` | `pnpm release safari` |
 
 Prefer the direct pnpm commands in scripts, documentation, and troubleshooting.
 The Makefile also provides the [local store commands](#local-store-commands).
@@ -708,7 +721,7 @@ arrival orders, conflicts, rejected actor/media/comment/Reel shapes, disable,
 teardown, DOM repair, and repeated mutations without network access.
 
 For a live compatibility pass, build and load the same revision in Chrome,
-Firefox, and Edge. Use a UTC custom format with seconds, and record browser
+Firefox, Edge, and Safari. Use a UTC custom format with seconds, and record browser
 version, public or signed-in session, tested surface, and observed result.
 Verify an initially rendered post, a dynamically loaded older post, a normal
 navigation, disable/restore, and re-enable. Confirm that actor/media links,

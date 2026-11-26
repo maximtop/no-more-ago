@@ -23,7 +23,7 @@ export const SITE_REPORT_REASONS = [
 /**
  * Browser labels supported by the site-report form.
  */
-export const SITE_REPORT_BROWSERS = ['Chrome', 'Edge', 'Firefox', 'Other'] as const;
+export const SITE_REPORT_BROWSERS = ['Chrome', 'Edge', 'Firefox', 'Safari', 'Other'] as const;
 
 /**
  * Named site-report failures shown by extension views.
@@ -315,7 +315,11 @@ export function browserContextFromUserAgent(userAgent: string | undefined): Site
     if (/Edg\//u.test(userAgent)) {
         return 'Edge';
     }
-    return /(?:Chrome|Chromium)\//u.test(userAgent) ? 'Chrome' : 'Other';
+    if (/(?:Chrome|Chromium)\//u.test(userAgent)) {
+        return 'Chrome';
+    }
+    // Chromium browsers also send a Safari token; only Safari pairs it with a Version token.
+    return /Version\/\S+ .*Safari\//u.test(userAgent) ? 'Safari' : 'Other';
 }
 
 /**

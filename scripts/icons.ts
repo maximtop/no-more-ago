@@ -4,13 +4,12 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { Resvg } from '@resvg/resvg-js';
 
 import { EXTENSION_ICON_BASENAME, EXTENSION_ICON_SIZES } from '../src/shared/extension-files.ts';
 
-const workspaceRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const workspaceRoot = path.join(import.meta.dirname, '..');
 const iconsDirectory = path.join(workspaceRoot, 'src/assets/icons');
 const appIconDirectory = path.join(
     workspaceRoot,
@@ -23,6 +22,11 @@ const master = readFileSync(path.join(iconsDirectory, `${EXTENSION_ICON_BASENAME
  */
 const APP_ICON_POINT_SIZES = [16, 32, 128, 256, 512] as const;
 
+const placedMaster = master.replace('<svg ', '<svg x="232" y="232" width="560" height="560" ');
+if (placedMaster === master) {
+    throw new Error('The icon master must open with "<svg " so the app icon can place it on its plate');
+}
+
 /**
  * The mark on a white rounded plate inside the 1024-unit macOS icon grid, following Apple's
  * 824-unit plate with 100-unit margins.
@@ -30,7 +34,7 @@ const APP_ICON_POINT_SIZES = [16, 32, 128, 256, 512] as const;
 const appIcon = [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">',
     '<rect x="100" y="100" width="824" height="824" rx="185" fill="#fff"/>',
-    master.replace('<svg ', '<svg x="232" y="232" width="560" height="560" '),
+    placedMaster,
     '</svg>',
 ].join('');
 

@@ -1,0 +1,188 @@
+name: Deploy Mac App Store
+
+# Archives the source of a published GitHub Release as the macOS Safari app and
+# uploads it to App Store Connect for processing. Manual only. Selecting the
+# build for a version, completing the listing, and submitting it for App Review
+# stay manual steps in App Store Connect. Setup: docs/APP_STORE.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release tag to upload (vX.Y.Z); blank = latest release'
+        required: false
+        type: string
+      mode:
+        description: 'upload: archive and upload; validate: only resolve the release and check the configuration'
+        required: false
+        type: choice
+        default: upload
+        options:
+          - upload
+          - validate
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Archive and upload for processing
+    runs-on: macos-26
+    timeout-minutes: 45
+    environment: mac-app-store
+    concurrency:
+      group: mac-app-store-deploy
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DEPLOY_MODE: ${{ inputs.mode || 'upload' }}
+      APP_STORE_CONNECT_API_KEY_ID: ${{ vars.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_API_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_API_ISSUER_ID }}
+      # A new number for every run and retry. scripts/safari rejects one beyond
+      # Apple's limits, which the run number reaches at 10000.
+      SAFARI_BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - name: Check out deployment helpers
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release check comes from the workflow's own commit, never from
+          # the release tag; the full history serves the ancestry check.
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - name: Install deployment dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Resolve and validate release
+        id: release
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          MAC_APP_STORE_CERTIFICATE_P12_BASE64: ${{ secrets.MAC_APP_STORE_CERTIFICATE_P12_BASE64 }}
+          MAC_APP_STORE_CERTIFICATE_PASSWORD: ${{ secrets.MAC_APP_STORE_CERTIFICATE_PASSWORD }}
+          MAC_APP_STORE_INSTALLER_CERTIFICATE_P12_BASE64: >-
+            ${{ secrets.MAC_APP_STORE_INSTALLER_CERTIFICATE_P12_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        run: pnpm exec tsx scripts/deploy/mac-app-store-cli.ts
+
+      # From here on everything comes from the release tag: the app is the
+      # released source, and the toolchain setup, the Xcode project, and
+      # scripts/safari are the build of that source. A fix to them reaches the
+      # store with the next release, not through this workflow.
+      - name: Check out the released source
+        if: env.DEPLOY_MODE == 'upload'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The verified commit, because a branch can shadow the tag name.
+          ref: ${{ steps.release.outputs.commit }}
+          persist-credentials: false
+
+      - name: Set up toolchain and dependencies
+        if: env.DEPLOY_MODE == 'upload'
+        uses: ./.github/actions/setup-toolchain
+
+      # Built before any credential exists on the runner.
+      - name: Build the Safari WebExtension
+        if: env.DEPLOY_MODE == 'upload'
+        run: pnpm release safari
+
+      - name: Configure isolated Apple credentials
+        if: env.DEPLOY_MODE == 'upload'
+        env:
+          MAC_APP_STORE_CERTIFICATE_P12_BASE64: ${{ secrets.MAC_APP_STORE_CERTIFICATE_P12_BASE64 }}
+          MAC_APP_STORE_CERTIFICATE_PASSWORD: ${{ secrets.MAC_APP_STORE_CERTIFICATE_PASSWORD }}
+          MAC_APP_STORE_INSTALLER_CERTIFICATE_P12_BASE64: >-
+            ${{ secrets.MAC_APP_STORE_INSTALLER_CERTIFICATE_P12_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_P8_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_P8_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/no-more-ago-app-store.keychain-db"
+          CERTIFICATE_PATH="$RUNNER_TEMP/no-more-ago-distribution.p12"
+          INSTALLER_CERTIFICATE_PATH="$RUNNER_TEMP/no-more-ago-installer.p12"
+          API_KEY_PATH="$RUNNER_TEMP/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
+
+          printf '%s' "$MAC_APP_STORE_CERTIFICATE_P12_BASE64" | base64 -D > "$CERTIFICATE_PATH"
+          printf '%s' "$MAC_APP_STORE_INSTALLER_CERTIFICATE_P12_BASE64" \
+            | base64 -D > "$INSTALLER_CERTIFICATE_PATH"
+          printf '%s' "$APP_STORE_CONNECT_API_KEY_P8_BASE64" | base64 -D > "$API_KEY_PATH"
+          chmod 600 "$CERTIFICATE_PATH" "$INSTALLER_CERTIFICATE_PATH" "$API_KEY_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERTIFICATE_PATH" -k "$KEYCHAIN_PATH" \
+            -P "$MAC_APP_STORE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security import "$INSTALLER_CERTIFICATE_PATH" -k "$KEYCHAIN_PATH" \
+            -P "$MAC_APP_STORE_CERTIFICATE_PASSWORD" \
+            -T /usr/bin/productbuild -T /usr/bin/productsign -T /usr/bin/xcodebuild
+          rm -f "$CERTIFICATE_PATH" "$INSTALLER_CERTIFICATE_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s \
+            -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH"
+          security default-keychain -d user -s "$KEYCHAIN_PATH"
+
+          # find-identity -v lists only valid identities, so an expired
+          # certificate fails here like a missing one.
+          if ! security find-identity -v -p codesigning "$KEYCHAIN_PATH" \
+            | grep -F 'Apple Distribution:' > /dev/null; then
+            echo "MAC_APP_STORE_CERTIFICATE_P12_BASE64 holds no valid Apple Distribution certificate" >&2
+            exit 1
+          fi
+          if ! security find-identity -v "$KEYCHAIN_PATH" \
+            | grep -F '3rd Party Mac Developer Installer:' > /dev/null; then
+            echo "MAC_APP_STORE_INSTALLER_CERTIFICATE_P12_BASE64 holds no valid Mac Installer Distribution certificate" >&2
+            exit 1
+          fi
+
+          echo "APP_STORE_CONNECT_API_KEY_PATH=$API_KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Build and validate the signed App Store archive
+        if: env.DEPLOY_MODE == 'upload'
+        run: pnpm safari:archive --reuse-web-extension
+
+      - name: Upload the build to App Store Connect
+        if: env.DEPLOY_MODE == 'upload'
+        run: pnpm safari:upload
+
+      - name: Report upload
+        if: env.DEPLOY_MODE == 'upload'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          {
+            echo "## Mac App Store upload"
+            echo
+            echo "- Release: \`$RELEASE_TAG\`, build \`$SAFARI_BUILD_NUMBER\`"
+            echo "- Uploaded to App Store Connect for processing."
+            echo "- Select the build, finish the listing, and submit for App Review in App Store Connect."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report validation
+        if: env.DEPLOY_MODE == 'validate'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+          RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
+        shell: bash
+        run: |
+          {
+            echo "## Mac App Store upload (validate mode)"
+            echo
+            echo "- Release \`$RELEASE_TAG\` (\`$RELEASE_COMMIT\`) resolved; the signing configuration is complete"
+            echo "- Nothing was built or sent to App Store Connect"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove Apple credentials
+        if: always()
+        shell: bash
+        run: |
+          security delete-keychain "$RUNNER_TEMP/no-more-ago-app-store.keychain-db" || true
+          rm -f "$RUNNER_TEMP"/no-more-ago-*.p12 "$RUNNER_TEMP"/AuthKey_*.p8

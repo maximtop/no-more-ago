@@ -5,64 +5,57 @@
 import { cpSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
-import { validateSafariArtifact } from './artifact.ts';
+import { BROWSER, BUILD_MODE } from '../build/contracts.ts';
+
+import { SAFARI_SIGNING, validateSafariArtifact } from './artifact.ts';
 import {
-    ROOT_PATH,
     SAFARI_APP_NAME,
-    SAFARI_EXTENSION_RELATIVE_PATH,
     SAFARI_OUTPUT_PATH,
     SAFARI_PROJECT_PATH,
     SAFARI_SCHEME,
+    parseFlags,
     readPackageVersion,
     run,
+    runCommand,
 } from './config.ts';
-import { prepareXcodeResources } from './xcode-resources.ts';
 
-const derivedDataPath = path.join(SAFARI_OUTPUT_PATH, 'xcode');
-const appPath = path.join(SAFARI_OUTPUT_PATH, 'dev', SAFARI_APP_NAME);
-const projectRoot = path.dirname(SAFARI_PROJECT_PATH);
+runCommand(() => {
+    parseFlags(process.argv.slice(2), []);
+    const version = readPackageVersion();
+    const derivedDataPath = path.join(SAFARI_OUTPUT_PATH, 'xcode');
+    const appPath = path.join(SAFARI_OUTPUT_PATH, 'dev', SAFARI_APP_NAME);
 
-rmSync(path.dirname(appPath), { recursive: true, force: true });
-rmSync(derivedDataPath, { recursive: true, force: true });
+    // A fresh derived-data directory keeps resources removed since an earlier build out of the app.
+    rmSync(path.dirname(appPath), { recursive: true, force: true });
+    rmSync(derivedDataPath, { recursive: true, force: true });
 
-run('pnpm', ['dev', 'safari']);
-prepareXcodeResources(path.join(ROOT_PATH, 'dist/dev/safari'));
-run('xcodebuild', [
-    '-quiet',
-    '-project',
-    SAFARI_PROJECT_PATH,
-    '-scheme',
-    SAFARI_SCHEME,
-    '-configuration',
-    'Debug',
-    '-derivedDataPath',
-    derivedDataPath,
-    `MARKETING_VERSION=${readPackageVersion()}`,
-    'CODE_SIGNING_ALLOWED=NO',
-    'build',
-]);
-cpSync(path.join(derivedDataPath, 'Build/Products/Debug', SAFARI_APP_NAME), appPath, { recursive: true });
-
-// Ad-hoc signatures apply the sandbox entitlements Safari requires to load a local build.
-for (const [target, entitlements] of [
-    [path.join(appPath, SAFARI_EXTENSION_RELATIVE_PATH), 'No More Ago Extension/No More Ago Extension.entitlements'],
-    [appPath, 'No More Ago/No More Ago.entitlements'],
-] as const) {
-    run('codesign', [
-        '--force',
-        '--sign',
-        '-',
-        '--timestamp=none',
-        '--entitlements',
-        path.join(projectRoot, entitlements),
-        target,
+    run('pnpm', [BUILD_MODE.DEV, BROWSER.SAFARI]);
+    run('xcodebuild', ['-version']);
+    run('xcodebuild', [
+        '-quiet',
+        '-project',
+        SAFARI_PROJECT_PATH,
+        '-scheme',
+        SAFARI_SCHEME,
+        '-configuration',
+        'Debug',
+        '-derivedDataPath',
+        derivedDataPath,
+        `MARKETING_VERSION=${version}`,
+        // An ad-hoc signature carries the sandbox entitlements Safari requires to load a local
+        // build and needs neither an Apple account nor a provisioning profile.
+        'CODE_SIGN_IDENTITY=-',
+        'CODE_SIGN_STYLE=Manual',
+        'DEVELOPMENT_TEAM=',
+        'build',
     ]);
-}
+    cpSync(path.join(derivedDataPath, 'Build/Products/Debug', SAFARI_APP_NAME), appPath, { recursive: true });
 
-validateSafariArtifact({
-    appPath,
-    universal: false,
-    signed: true,
-    appStore: false,
+    validateSafariArtifact({
+        appPath,
+        version,
+        universal: false,
+        signing: SAFARI_SIGNING.AD_HOC,
+    });
+    process.stdout.write(`Safari app built and validated: ${appPath}\n`);
 });
-process.stdout.write(`Safari app built and validated: ${appPath}\n`);

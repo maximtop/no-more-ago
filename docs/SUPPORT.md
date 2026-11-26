@@ -5,15 +5,17 @@ label and a trustworthy timestamp. Website integrations are best-effort.
 
 ## A date did not change
 
-1. Open the extension popup and check that the extension is enabled.
-2. Check the site's status. In “Selected sites only”, add the site to Allowed
+1. In Safari, open **Settings → Extensions**, check that **No More Ago** is
+   turned on, and allow it on the website. Other browsers skip this step.
+2. Open the extension popup and check that the extension is enabled.
+3. Check the site's status. In “Selected sites only”, add the site to Allowed
    sites; in “All supported sites”, ensure it is not in Excluded sites.
-3. Confirm the label is relative, such as “3 months ago”. Existing absolute
+4. Confirm the label is relative, such as “3 months ago”. Existing absolute
    dates, clock-only values, unknown labels, and missing labels stay unchanged.
-4. Check the [current limitations](../README.md#limitations). Not every page
+5. Check the [current limitations](../README.md#limitations). Not every page
    on a supported website is eligible. Restricted browser pages cannot run
    extension content scripts.
-5. If a previously supported page stopped working, reload it and check again.
+6. If a previously supported page stopped working, reload it and check again.
 
 ## A date looks wrong
 

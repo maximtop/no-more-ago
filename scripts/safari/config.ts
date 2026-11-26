@@ -5,12 +5,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { BROWSER, type BuildMode } from '../build/contracts.ts';
 
 /**
  * Repository root.
  */
-export const ROOT_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
+export const ROOT_PATH = path.join(import.meta.dirname, '../..');
 
 /**
  * Xcode project of the macOS containing app and its Safari Web Extension.
@@ -23,7 +25,7 @@ export const SAFARI_PROJECT_PATH = path.join(ROOT_PATH, 'safari/macos/No More Ag
 export const SAFARI_SCHEME = 'No More Ago';
 
 /**
- * Root of every generated Safari output: Xcode file lists, derived data, apps, and archives.
+ * Root of every generated Safari output: derived data, apps, and archives.
  */
 export const SAFARI_OUTPUT_PATH = path.join(ROOT_PATH, 'dist/safari');
 
@@ -36,6 +38,11 @@ export const SAFARI_ARCHIVE_PATH = path.join(SAFARI_OUTPUT_PATH, 'store/No More 
  * Containing-app bundle name inside build products and archives.
  */
 export const SAFARI_APP_NAME = 'No More Ago.app';
+
+/**
+ * Containing app inside the Xcode archive.
+ */
+export const SAFARI_ARCHIVE_APP_PATH = path.join(SAFARI_ARCHIVE_PATH, 'Products/Applications', SAFARI_APP_NAME);
 
 /**
  * Extension bundle path relative to the containing app.
@@ -58,24 +65,47 @@ export const SAFARI_EXTENSION_BUNDLE_IDENTIFIER = 'dev.maximtop.no-more-ago.safa
 export const SAFARI_APP_CATEGORY = 'public.app-category.productivity';
 
 /**
- * Apple Developer team that signs the App Store build; `APPLE_TEAM_ID` overrides it.
+ * Apple Developer team that owns both bundle identifiers and signs the App Store build.
  */
 export const APPLE_TEAM_IDENTIFIER = 'WF967PV46P';
 
 /**
- * Name of the Mac App Store provisioning profile for the containing app.
+ * Certificate that signs both bundles for the Mac App Store.
+ */
+export const APP_STORE_SIGNING_IDENTITY = 'Apple Distribution';
+
+/**
+ * Certificate that signs the installer package uploaded to App Store Connect.
+ */
+export const APP_STORE_INSTALLER_IDENTITY = '3rd Party Mac Developer Installer';
+
+/**
+ * Architectures every Mac App Store executable must contain, in `lipo` order.
+ */
+export const APP_STORE_ARCHITECTURES = ['arm64', 'x86_64'] as const;
+
+/**
+ * Name of the Mac App Store provisioning profile for the containing app. The Release
+ * configuration of the Xcode project names the same profile in `PROVISIONING_PROFILE_SPECIFIER`.
  */
 export const SAFARI_APP_STORE_APP_PROFILE = 'No More Ago Mac App Store';
 
 /**
- * Name of the Mac App Store provisioning profile for the extension.
+ * Name of the Mac App Store provisioning profile for the extension. The Release configuration
+ * of the Xcode project names the same profile in `PROVISIONING_PROFILE_SPECIFIER`.
  */
 export const SAFARI_APP_STORE_EXTENSION_PROFILE = 'No More Ago Safari Extension Mac App Store';
 
 /**
- * Command-line flag that builds and validates an archive without Apple signing.
+ * Locates the unpacked Safari WebExtension that the Xcode project copies into the extension.
+ *
+ * @param mode - Build mode whose output is wanted.
+ *
+ * @returns - Directory written by `pnpm <mode> safari`.
  */
-export const UNSIGNED_OPTION = '--unsigned';
+export function webExtensionPath(mode: BuildMode): string {
+    return path.join(ROOT_PATH, 'dist', mode, BROWSER.SAFARI);
+}
 
 /**
  * Reads the public product version from package.json.
@@ -115,46 +145,41 @@ export function validateBuildNumber(value: string): string {
 }
 
 /**
- * Reads the build number required for the current archive or upload.
+ * Reads the build number chosen for the current archive or upload.
  *
+ * @param env - Environment that may carry `SAFARI_BUILD_NUMBER`.
  * @param fallback - Build number used when `SAFARI_BUILD_NUMBER` is unset, if any.
  *
  * @returns - Validated build number, or `undefined` when neither value is present.
+ *
+ * @throws If the chosen build number is malformed.
  */
-export function readBuildNumber(fallback?: string): string | undefined {
-    const value = process.env.SAFARI_BUILD_NUMBER ?? fallback;
+export function readBuildNumber(env: NodeJS.ProcessEnv, fallback?: string): string | undefined {
+    const value = env.SAFARI_BUILD_NUMBER ?? fallback;
     return value === undefined ? undefined : validateBuildNumber(value);
 }
 
 /**
- * Reads the Apple Developer team identifier.
+ * Parses the boolean flags one Safari command accepts.
  *
- * @returns - Ten-character team identifier.
+ * @param args - Command-line arguments after the script name.
+ * @param flags - Flag names the command accepts, without the leading dashes.
  *
- * @throws If an `APPLE_TEAM_ID` override is malformed.
+ * @returns - Whether each accepted flag was passed.
+ *
+ * @throws If any other option or a positional argument was passed.
  */
-export function readAppleTeamIdentifier(): string {
-    const teamIdentifier = process.env.APPLE_TEAM_ID ?? APPLE_TEAM_IDENTIFIER;
-    if (!/^[A-Z0-9]{10}$/u.test(teamIdentifier)) {
-        throw new Error('APPLE_TEAM_ID must be a ten-character Apple team identifier');
-    }
-    return teamIdentifier;
-}
-
-/**
- * Parses the only option the archive scripts accept.
- *
- * @returns - Whether `--unsigned` was passed.
- *
- * @throws If any other argument was passed.
- */
-export function parseUnsignedOption(): boolean {
-    const args = process.argv.slice(2);
-    const unknown = args.filter((arg) => arg !== UNSIGNED_OPTION);
-    if (unknown.length > 0) {
-        throw new Error(`Unknown options: ${unknown.join(', ')}`);
-    }
-    return args.includes(UNSIGNED_OPTION);
+export function parseFlags<Flag extends string>(
+    args: readonly string[],
+    flags: readonly Flag[],
+): Record<Flag, boolean> {
+    const { values } = parseArgs({
+        args: [...args],
+        options: Object.fromEntries(flags.map((flag) => [flag, { type: 'boolean' as const }])),
+        strict: true,
+        allowPositionals: false,
+    });
+    return Object.fromEntries(flags.map((flag) => [flag, values[flag] === true])) as Record<Flag, boolean>;
 }
 
 /**
@@ -162,25 +187,34 @@ export function parseUnsignedOption(): boolean {
  *
  * @param command - Executable name.
  * @param args - Closed argument list chosen by the calling script.
+ *
+ * @throws If the tool cannot start or exits with a non-zero status.
  */
 export function run(command: string, args: readonly string[]): void {
     process.stdout.write(`$ ${command} ${args.join(' ')}\n`);
-    execFileSync(command, args, { cwd: ROOT_PATH, stdio: 'inherit' });
+    try {
+        execFileSync(command, args, { cwd: ROOT_PATH, stdio: 'inherit' });
+    } catch {
+        // The tool has already printed its own diagnostics; Node's error object adds only noise.
+        throw new Error(`${command} failed`);
+    }
 }
 
 /**
  * Builds the optional App Store Connect API-key arguments for xcodebuild.
  *
+ * @param env - Environment that may carry the three API-key variables.
+ *
  * @returns - No arguments for a signed-in Xcode account, or the complete API-key arguments.
  *
  * @throws If only part of the API-key environment is configured.
  */
-export function appStoreConnectAuthenticationArgs(): string[] {
+export function appStoreConnectAuthenticationArgs(env: NodeJS.ProcessEnv): string[] {
     const {
         APP_STORE_CONNECT_API_KEY_PATH: keyPath,
         APP_STORE_CONNECT_API_KEY_ID: keyId,
         APP_STORE_CONNECT_API_ISSUER_ID: issuerId,
-    } = process.env;
+    } = env;
     if (!keyPath && !keyId && !issuerId) {
         return [];
     }
@@ -198,4 +232,18 @@ export function appStoreConnectAuthenticationArgs(): string[] {
         '-authenticationKeyIssuerID',
         issuerId,
     ];
+}
+
+/**
+ * Runs one Safari command and reports a failure as a single line instead of a stack trace.
+ *
+ * @param command - Body of the command.
+ */
+export function runCommand(command: () => void): void {
+    try {
+        command();
+    } catch (error) {
+        console.error(error instanceof Error ? error.message : error);
+        process.exitCode = 1;
+    }
 }

@@ -19,9 +19,9 @@ export const BROWSERS = [BROWSER.CHROME, BROWSER.FIREFOX, BROWSER.EDGE, BROWSER.
 
 /**
  * Browser artifacts published as GitHub Release ZIPs and built by a release without a browser.
- * Safari is explicit because its WebExtension resources ship inside a macOS app built by Xcode.
+ * Safari is left out: its WebExtension resources ship inside a macOS app archived by Xcode.
  */
-export const STORE_ARCHIVE_BROWSERS = [BROWSER.CHROME, BROWSER.FIREFOX, BROWSER.EDGE] as const;
+export const RELEASE_ZIP_BROWSERS = [BROWSER.CHROME, BROWSER.FIREFOX, BROWSER.EDGE] as const;
 
 /**
  * Browser artifact target accepted by the build pipeline.

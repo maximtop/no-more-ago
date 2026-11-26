@@ -1,7 +1,8 @@
 import Cocoa
 import SafariServices
 
-private let extensionBundleIdentifier = "dev.maximtop.no-more-ago.safari.Extension"
+/// The extension target appends this suffix to the containing app's bundle identifier.
+private let extensionBundleIdentifier = Bundle.main.bundleIdentifier! + ".Extension"
 
 private enum LocalizedText {
     static let checkingStatus = NSLocalizedString(
@@ -51,6 +52,13 @@ final class ViewController: NSViewController {
         super.viewDidLoad()
         configureView()
         refreshExtensionState()
+        // The user enables the extension in Safari and then comes back to this window.
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(refreshExtensionState),
+            name: NSApplication.didBecomeActiveNotification,
+            object: nil
+        )
     }
 
     /// Builds the localized onboarding hierarchy and constraints.

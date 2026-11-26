@@ -104,6 +104,10 @@ describe('site report composer', () => {
         ['Firefox/142.0', 'Firefox'],
         ['Mozilla Edg/139.0', 'Edge'],
         ['Mozilla Chrome/139.0', 'Chrome'],
+        ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) '
+            + 'Version/17.6 Safari/605.1.15', 'Safari'],
+        ['Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36', 'Chrome'],
+        ['Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Safari/605.1.15', 'Other'],
         ['OtherBrowser/1.0', 'Other'],
     ] as const)('derives coarse browser context for %s', (userAgent, expected) => {
         expect(browserContextFromUserAgent(userAgent)).toBe(expected);

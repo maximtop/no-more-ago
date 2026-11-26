@@ -83,14 +83,19 @@ The `tag` input is optional; blank deploys the latest published release. The
 `mode` input defaults to `submit`; `validate` resolves and verifies the
 release without touching the store, which is the way to test the workflow.
 
-Every deploy workflow runs `scripts/deploy/cli.ts` first, which refuses tags
-that do not match `vX.Y.Z`, draft and pre-release releases, release commits
-that are not reachable from `master`, and a tagged `package.json` version that
-differs from the tag. It then downloads the release assets, never a fresh
-rebuild, verifies their SHA-256 checksums against `SHA256SUMS.txt`, and checks
-the manifest inside the archive: exactly one root `manifest.json`, manifest
-version 3, the release version, and the background format of the target
-browser. Only then does the store-specific part start. The validation code and
+Every deploy workflow first refuses tags that do not match `vX.Y.Z`, draft and
+pre-release releases, release commits that are not reachable from `master`,
+and a tagged `package.json` version that differs from the tag. That check is
+`scripts/deploy/resolve.ts`, shared by all four stores.
+
+The Chrome, Edge, and Firefox workflows run it through
+`scripts/deploy/cli.ts`, which then downloads the release assets, never a
+fresh rebuild, verifies their SHA-256 checksums against `SHA256SUMS.txt`, and
+checks the manifest inside the archive: exactly one root `manifest.json`,
+manifest version 3, the release version, and the background format of the
+target browser. Only then does the store-specific part start. The Mac App
+Store workflow runs the same check through
+`scripts/deploy/mac-app-store-cli.ts` and then builds the app from the tag. The validation code and
 its tests live in `scripts/deploy` and `tests/deploy`; the repository specifics
 live in `scripts/deploy/constants.ts`.
 

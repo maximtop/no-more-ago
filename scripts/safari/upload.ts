@@ -5,32 +5,27 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { validateSafariArtifact } from './artifact.ts';
+import { SAFARI_SIGNING, validateSafariArtifact } from './artifact.ts';
 import {
+    APPLE_TEAM_IDENTIFIER,
+    APP_STORE_INSTALLER_IDENTITY,
+    APP_STORE_SIGNING_IDENTITY,
     SAFARI_APP_BUNDLE_IDENTIFIER,
-    SAFARI_APP_NAME,
     SAFARI_APP_STORE_APP_PROFILE,
     SAFARI_APP_STORE_EXTENSION_PROFILE,
+    SAFARI_ARCHIVE_APP_PATH,
     SAFARI_ARCHIVE_PATH,
     SAFARI_EXTENSION_BUNDLE_IDENTIFIER,
     SAFARI_OUTPUT_PATH,
     appStoreConnectAuthenticationArgs,
-    readAppleTeamIdentifier,
+    parseFlags,
     readBuildNumber,
+    readPackageVersion,
     run,
+    runCommand,
 } from './config.ts';
 
-validateSafariArtifact({
-    appPath: path.join(SAFARI_ARCHIVE_PATH, 'Products/Applications', SAFARI_APP_NAME),
-    buildNumber: readBuildNumber(),
-    universal: true,
-    signed: true,
-    appStore: true,
-});
-
-const exportPath = path.join(SAFARI_OUTPUT_PATH, 'store/upload');
-const exportOptionsPath = path.join(SAFARI_OUTPUT_PATH, 'store/ExportOptions.plist');
-const exportOptions = `<?xml version="1.0" encoding="UTF-8"?>
+const EXPORT_OPTIONS = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -43,9 +38,9 @@ const exportOptions = `<?xml version="1.0" encoding="UTF-8"?>
     <key>signingStyle</key>
     <string>manual</string>
     <key>signingCertificate</key>
-    <string>Apple Distribution</string>
+    <string>${APP_STORE_SIGNING_IDENTITY}</string>
     <key>installerSigningCertificate</key>
-    <string>3rd Party Mac Developer Installer</string>
+    <string>${APP_STORE_INSTALLER_IDENTITY}</string>
     <key>provisioningProfiles</key>
     <dict>
         <key>${SAFARI_APP_BUNDLE_IDENTIFIER}</key>
@@ -54,22 +49,35 @@ const exportOptions = `<?xml version="1.0" encoding="UTF-8"?>
         <string>${SAFARI_APP_STORE_EXTENSION_PROFILE}</string>
     </dict>
     <key>teamID</key>
-    <string>${readAppleTeamIdentifier()}</string>
+    <string>${APPLE_TEAM_IDENTIFIER}</string>
 </dict>
 </plist>
 `;
 
-rmSync(exportPath, { recursive: true, force: true });
-mkdirSync(path.dirname(exportOptionsPath), { recursive: true });
-writeFileSync(exportOptionsPath, exportOptions, { mode: 0o600 });
-run('xcodebuild', [
-    '-exportArchive',
-    '-archivePath',
-    SAFARI_ARCHIVE_PATH,
-    '-exportPath',
-    exportPath,
-    '-exportOptionsPlist',
-    exportOptionsPath,
-    ...appStoreConnectAuthenticationArgs(),
-]);
-process.stdout.write('Safari build uploaded to App Store Connect for processing.\n');
+runCommand(() => {
+    parseFlags(process.argv.slice(2), []);
+    validateSafariArtifact({
+        appPath: SAFARI_ARCHIVE_APP_PATH,
+        version: readPackageVersion(),
+        buildNumber: readBuildNumber(process.env),
+        universal: true,
+        signing: SAFARI_SIGNING.APP_STORE,
+    });
+
+    const exportPath = path.join(SAFARI_OUTPUT_PATH, 'store/upload');
+    const exportOptionsPath = path.join(SAFARI_OUTPUT_PATH, 'store/ExportOptions.plist');
+    rmSync(exportPath, { recursive: true, force: true });
+    mkdirSync(path.dirname(exportOptionsPath), { recursive: true });
+    writeFileSync(exportOptionsPath, EXPORT_OPTIONS, { mode: 0o600 });
+    run('xcodebuild', [
+        '-exportArchive',
+        '-archivePath',
+        SAFARI_ARCHIVE_PATH,
+        '-exportPath',
+        exportPath,
+        '-exportOptionsPlist',
+        exportOptionsPath,
+        ...appStoreConnectAuthenticationArgs(process.env),
+    ]);
+    process.stdout.write('Safari build uploaded to App Store Connect for processing.\n');
+});

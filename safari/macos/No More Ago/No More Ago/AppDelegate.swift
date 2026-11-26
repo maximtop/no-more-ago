@@ -10,7 +10,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opts into secure state restoration on every supported macOS version.
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
-        true
+        return true
     }
-
 }

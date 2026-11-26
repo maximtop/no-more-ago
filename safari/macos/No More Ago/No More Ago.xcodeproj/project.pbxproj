@@ -234,19 +234,22 @@
 /* Begin PBXShellScriptBuildPhase section */
 		A60000000000000000000001 /* Copy WebExtension Resources */ = {
 			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputFileListPaths = (
-				"$(NO_MORE_AGO_WEB_EXTENSION_INPUT_FILE_LIST)",
+			);
+			inputPaths = (
 			);
 			name = "Copy WebExtension Resources";
 			outputFileListPaths = (
-				"$(NO_MORE_AGO_WEB_EXTENSION_OUTPUT_FILE_LIST)",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/bash;
-			shellScript = "\"$SRCROOT/../copy-web-extension-resources.sh\"\n";
+			shellPath = /bin/sh;
+			shellScript = "ditto \"$NO_MORE_AGO_WEB_EXTENSION_PATH\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -425,22 +428,20 @@
 				DEVELOPMENT_TEAM = WF967PV46P;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "No More Ago Extension/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "No More Ago Extension";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Maxim Topciu. All rights reserved.";
-				NO_MORE_AGO_WEB_EXTENSION_INPUT_FILE_LIST = "$(SRCROOT)/../../../dist/safari/web-extension-inputs.xcfilelist";
-				NO_MORE_AGO_WEB_EXTENSION_OUTPUT_FILE_LIST = "$(SRCROOT)/../../../dist/safari/web-extension-outputs.xcfilelist";
 				NO_MORE_AGO_WEB_EXTENSION_PATH = "$(SRCROOT)/../../../dist/dev/safari";
-				NO_MORE_AGO_WEB_EXTENSION_RESOURCE_LIST = "$(SRCROOT)/../../../dist/safari/web-extension-resources.txt";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.0.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -466,22 +467,20 @@
 				DEVELOPMENT_TEAM = WF967PV46P;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "No More Ago Extension/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "No More Ago Extension";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Maxim Topciu. All rights reserved.";
-				NO_MORE_AGO_WEB_EXTENSION_INPUT_FILE_LIST = "$(SRCROOT)/../../../dist/safari/web-extension-inputs.xcfilelist";
-				NO_MORE_AGO_WEB_EXTENSION_OUTPUT_FILE_LIST = "$(SRCROOT)/../../../dist/safari/web-extension-outputs.xcfilelist";
 				NO_MORE_AGO_WEB_EXTENSION_PATH = "$(SRCROOT)/../../../dist/release/safari";
-				NO_MORE_AGO_WEB_EXTENSION_RESOURCE_LIST = "$(SRCROOT)/../../../dist/safari/web-extension-resources.txt";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.0.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -510,8 +509,6 @@
 				DEVELOPMENT_TEAM = WF967PV46P;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
-				ENABLE_USER_SELECTED_FILES = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "No More Ago/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "No More Ago";
@@ -525,14 +522,13 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.0.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.maximtop.no-more-ago.safari";
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -555,8 +551,6 @@
 				DEVELOPMENT_TEAM = WF967PV46P;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_OUTGOING_NETWORK_CONNECTIONS = NO;
-				ENABLE_USER_SELECTED_FILES = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "No More Ago/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "No More Ago";
@@ -570,7 +564,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.0.0;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -578,7 +572,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.maximtop.no-more-ago.safari";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "No More Ago Mac App Store";
-				REGISTER_APP_GROUPS = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;

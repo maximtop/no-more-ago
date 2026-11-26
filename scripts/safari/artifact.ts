@@ -2,21 +2,45 @@
  * @file Validates a built Safari containing app against the metadata Apple and Safari read.
  */
 
-import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { MANIFEST_FILE } from '../../src/shared/extension-files.ts';
 
+import { macBundleInspector, type BundleInspector } from './bundle-inspector.ts';
 import {
+    APPLE_TEAM_IDENTIFIER,
+    APP_STORE_ARCHITECTURES,
+    APP_STORE_SIGNING_IDENTITY,
     SAFARI_APP_BUNDLE_IDENTIFIER,
     SAFARI_APP_CATEGORY,
     SAFARI_EXTENSION_BUNDLE_IDENTIFIER,
     SAFARI_EXTENSION_RELATIVE_PATH,
-    readAppleTeamIdentifier,
-    readPackageVersion,
-    validateBuildNumber,
 } from './config.ts';
+
+/**
+ * How a Safari artifact is expected to be signed.
+ */
+export const SAFARI_SIGNING = {
+    /**
+     * Unsigned archive built without Apple credentials; no signature is checked.
+     */
+    NONE: 'none',
+
+    /**
+     * Local build signed to run on this Mac; signatures and sandboxing are checked.
+     */
+    AD_HOC: 'ad-hoc',
+
+    /**
+     * Mac App Store build; the Apple team, its identifiers, and its profiles are checked as well.
+     */
+    APP_STORE: 'app-store',
+} as const;
+
+/**
+ * Signing profile of one Safari artifact.
+ */
+export type SafariSigning = (typeof SAFARI_SIGNING)[keyof typeof SAFARI_SIGNING];
 
 /**
  * Validation profile for one Safari artifact.
@@ -26,6 +50,11 @@ export interface SafariArtifactExpectation {
      * Containing-app bundle to inspect.
      */
     readonly appPath: string;
+
+    /**
+     * Product version both bundles and the embedded manifest must carry.
+     */
+    readonly version: string;
 
     /**
      * Build number both bundles must carry, when the caller chose one.
@@ -38,79 +67,9 @@ export interface SafariArtifactExpectation {
     readonly universal: boolean;
 
     /**
-     * Whether code signatures and sandbox entitlements are checked.
+     * Signature the artifact must carry.
      */
-    readonly signed: boolean;
-
-    /**
-     * Whether the build must be signed by the Apple team with Mac App Store profiles.
-     */
-    readonly appStore: boolean;
-}
-
-/**
- * Fails when an expected artifact path is missing.
- *
- * @param target - Expected path.
- *
- * @throws If the path does not exist.
- */
-function requirePath(target: string): void {
-    if (!existsSync(target)) {
-        throw new Error(`Missing Safari artifact: ${target}`);
-    }
-}
-
-/**
- * Reads one raw value from a bundle's Info.plist.
- *
- * @param bundlePath - App or extension bundle.
- * @param key - Info.plist key.
- *
- * @returns - Raw value printed by plutil.
- */
-function readBundleValue(bundlePath: string, key: string): string {
-    return execFileSync('plutil', ['-extract', key, 'raw', path.join(bundlePath, 'Contents/Info.plist')], {
-        encoding: 'utf8',
-    }).trim();
-}
-
-/**
- * Reads the effective code-signing entitlements of a bundle.
- *
- * @param target - Signed bundle.
- *
- * @returns - Entitlement dictionary.
- *
- * @throws If codesign reports no entitlements.
- */
-function readEntitlements(target: string): Record<string, unknown> {
-    const plist = execFileSync('codesign', ['--display', '--xml', '--entitlements', '-', target], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    if (!plist.includes('<plist')) {
-        throw new Error(`Missing entitlements for ${target}`);
-    }
-    const converted = spawnSync('plutil', ['-convert', 'json', '-o', '-', '-'], { input: plist, encoding: 'utf8' });
-    return JSON.parse(converted.stdout) as Record<string, unknown>;
-}
-
-/**
- * Reads the team identifier and certificate authorities of a signature.
- *
- * @param target - Signed bundle.
- *
- * @returns - Team identifier and authority names reported by codesign.
- */
-function readSigner(target: string): { readonly team: string; readonly authorities: readonly string[] } {
-    // codesign prints signature details to stderr.
-    const result = spawnSync('codesign', ['--display', '--verbose=4', target], { encoding: 'utf8' });
-    const output = `${result.stdout}\n${result.stderr}`;
-    return {
-        team: /^TeamIdentifier=(.+)$/mu.exec(output)?.[1] ?? '',
-        authorities: [...output.matchAll(/^Authority=(.+)$/gmu)].map((match) => match[1] ?? ''),
-    };
+    readonly signing: SafariSigning;
 }
 
 /**
@@ -118,30 +77,43 @@ function readSigner(target: string): { readonly team: string; readonly authoriti
  *
  * @param appPath - Containing app.
  * @param extensionPath - Embedded extension.
- * @param appStore - Whether the Apple team and its App Store identifiers are required.
+ * @param signing - Expected signature; never `none`.
+ * @param inspector - Access to the built bundles.
  *
  * @throws If a signature or entitlement does not match the product contract.
  */
-function validateSignatures(appPath: string, extensionPath: string, appStore: boolean): void {
-    const team = readAppleTeamIdentifier();
+function validateSignatures(
+    appPath: string,
+    extensionPath: string,
+    signing: SafariSigning,
+    inspector: BundleInspector,
+): void {
     for (const [target, bundleIdentifier] of [
         [extensionPath, SAFARI_EXTENSION_BUNDLE_IDENTIFIER],
         [appPath, SAFARI_APP_BUNDLE_IDENTIFIER],
     ] as const) {
-        execFileSync('codesign', ['--verify', '--strict', target], { stdio: 'inherit' });
-        const entitlements = readEntitlements(target);
+        inspector.verifySignature(target);
+        const entitlements = inspector.readEntitlements(target);
         if (entitlements['com.apple.security.app-sandbox'] !== true) {
             throw new Error(`Safari bundle is not sandboxed: ${target}`);
         }
-        if (appStore) {
-            const signer = readSigner(target);
-            if (signer.team !== team || !signer.authorities.some((name) => name.startsWith('Apple Distribution:'))) {
-                throw new Error(`Safari bundle is not signed by Apple Distribution for team ${team}: ${target}`);
+        if (signing === SAFARI_SIGNING.APP_STORE) {
+            const signer = inspector.readSigner(target);
+            if (signer.team !== APPLE_TEAM_IDENTIFIER
+                || !signer.authorities.some((name) => name.startsWith(`${APP_STORE_SIGNING_IDENTITY}:`))) {
+                throw new Error(
+                    `Safari bundle is not signed by ${APP_STORE_SIGNING_IDENTITY} for team `
+                    + `${APPLE_TEAM_IDENTIFIER}: ${target}`,
+                );
             }
-            if (entitlements['com.apple.application-identifier'] !== `${team}.${bundleIdentifier}`) {
-                throw new Error(`Safari bundle is not signed for ${team}.${bundleIdentifier}`);
+            const applicationIdentifier = `${APPLE_TEAM_IDENTIFIER}.${bundleIdentifier}`;
+            if (entitlements['com.apple.application-identifier'] !== applicationIdentifier) {
+                throw new Error(`Safari bundle is not signed for ${applicationIdentifier}`);
             }
-            requirePath(path.join(target, 'Contents/embedded.provisionprofile'));
+            const profilePath = path.join(target, 'Contents/embedded.provisionprofile');
+            if (!inspector.exists(profilePath)) {
+                throw new Error(`Missing Safari artifact: ${profilePath}`);
+            }
         }
     }
 }
@@ -150,67 +122,79 @@ function validateSignatures(appPath: string, extensionPath: string, appStore: bo
  * Validates the layout, Apple metadata, embedded manifest, and signatures of a Safari app.
  *
  * @param expectation - Artifact and validation profile.
+ * @param inspector - Access to the built bundles; the macOS tools by default.
  *
  * @throws If any checked artifact contract is violated.
  */
-export function validateSafariArtifact(expectation: SafariArtifactExpectation): void {
-    const { appPath } = expectation;
-    const version = readPackageVersion();
+export function validateSafariArtifact(
+    expectation: SafariArtifactExpectation,
+    inspector: BundleInspector = macBundleInspector,
+): void {
+    const { appPath, version } = expectation;
     const extensionPath = path.join(appPath, SAFARI_EXTENSION_RELATIVE_PATH);
-    const manifestPath = path.join(extensionPath, 'Contents/Resources', MANIFEST_FILE);
-    [
+    const resourcesPath = path.join(extensionPath, 'Contents/Resources');
+    const manifestPath = path.join(resourcesPath, MANIFEST_FILE);
+    for (const required of [
         appPath,
         extensionPath,
         manifestPath,
         path.join(appPath, 'Contents/Resources/AppIcon.icns'),
         path.join(appPath, 'Contents/Resources/PrivacyInfo.xcprivacy'),
         path.join(appPath, 'Contents/Resources/en.lproj/Localizable.strings'),
-        path.join(extensionPath, 'Contents/Resources/PrivacyInfo.xcprivacy'),
-    ].forEach(requirePath);
+        path.join(resourcesPath, 'PrivacyInfo.xcprivacy'),
+    ]) {
+        if (!inspector.exists(required)) {
+            throw new Error(`Missing Safari artifact: ${required}`);
+        }
+    }
 
-    if (readBundleValue(appPath, 'CFBundleIdentifier') !== SAFARI_APP_BUNDLE_IDENTIFIER
-        || readBundleValue(extensionPath, 'CFBundleIdentifier') !== SAFARI_EXTENSION_BUNDLE_IDENTIFIER) {
+    if (inspector.readInfoValue(appPath, 'CFBundleIdentifier') !== SAFARI_APP_BUNDLE_IDENTIFIER
+        || inspector.readInfoValue(extensionPath, 'CFBundleIdentifier') !== SAFARI_EXTENSION_BUNDLE_IDENTIFIER) {
         throw new Error('Unexpected Safari bundle identifiers');
     }
     for (const bundle of [appPath, extensionPath]) {
-        if (readBundleValue(bundle, 'CFBundleShortVersionString') !== version) {
+        if (inspector.readInfoValue(bundle, 'CFBundleShortVersionString') !== version) {
             throw new Error(`Safari bundle version must be ${version}: ${bundle}`);
         }
-        if (readBundleValue(bundle, 'ITSAppUsesNonExemptEncryption') !== 'false') {
+        if (inspector.readInfoValue(bundle, 'ITSAppUsesNonExemptEncryption') !== 'false') {
             throw new Error(`Safari export-compliance metadata is missing: ${bundle}`);
         }
     }
-    const buildNumber = validateBuildNumber(readBundleValue(appPath, 'CFBundleVersion'));
-    if (readBundleValue(extensionPath, 'CFBundleVersion') !== buildNumber
+    const buildNumber = inspector.readInfoValue(appPath, 'CFBundleVersion');
+    if (inspector.readInfoValue(extensionPath, 'CFBundleVersion') !== buildNumber
         || (expectation.buildNumber !== undefined && buildNumber !== expectation.buildNumber)) {
         throw new Error('Safari app and extension must carry the expected build number');
     }
-    if (readBundleValue(appPath, 'LSApplicationCategoryType') !== SAFARI_APP_CATEGORY) {
+    if (inspector.readInfoValue(appPath, 'LSApplicationCategoryType') !== SAFARI_APP_CATEGORY) {
         throw new Error(`Safari containing app must use the ${SAFARI_APP_CATEGORY} category`);
     }
 
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+    const manifest = JSON.parse(inspector.readText(manifestPath)) as {
         readonly version: string;
         readonly background: { readonly service_worker?: string };
     };
     if (manifest.version !== version || !manifest.background.service_worker) {
         throw new Error('Embedded Safari manifest must be the current service-worker build');
     }
-    requirePath(path.join(extensionPath, 'Contents/Resources', manifest.background.service_worker));
+    const serviceWorkerPath = path.join(resourcesPath, manifest.background.service_worker);
+    if (!inspector.exists(serviceWorkerPath)) {
+        throw new Error(`Missing Safari artifact: ${serviceWorkerPath}`);
+    }
 
     if (expectation.universal) {
         for (const bundle of [appPath, extensionPath]) {
-            const executable = path.join(bundle, 'Contents/MacOS', readBundleValue(bundle, 'CFBundleExecutable'));
-            const architectures = execFileSync('lipo', ['-archs', executable], { encoding: 'utf8' })
-                .trim()
-                .split(/\s+/u)
-                .sort();
-            if (architectures.join(' ') !== 'arm64 x86_64') {
+            const executable = path.join(
+                bundle,
+                'Contents/MacOS',
+                inspector.readInfoValue(bundle, 'CFBundleExecutable'),
+            );
+            const architectures = inspector.readArchitectures(executable).sort();
+            if (architectures.join(' ') !== APP_STORE_ARCHITECTURES.join(' ')) {
                 throw new Error(`Mac App Store executable is not universal: ${executable}`);
             }
         }
     }
-    if (expectation.signed) {
-        validateSignatures(appPath, extensionPath, expectation.appStore);
+    if (expectation.signing !== SAFARI_SIGNING.NONE) {
+        validateSignatures(appPath, extensionPath, expectation.signing, inspector);
     }
 }

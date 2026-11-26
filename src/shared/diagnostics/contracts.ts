@@ -73,6 +73,7 @@ export type DiagnosticPageCategory = (typeof DIAGNOSTIC_PAGE_CATEGORIES)[number]
 export const DIAGNOSTIC_BROWSER_FAMILY = {
     CHROMIUM: 'chromium',
     FIREFOX: 'firefox',
+    SAFARI: 'safari',
     OTHER: 'other',
 } as const;
 
@@ -82,6 +83,7 @@ export const DIAGNOSTIC_BROWSER_FAMILY = {
 export const DIAGNOSTIC_BROWSER_FAMILIES = [
     DIAGNOSTIC_BROWSER_FAMILY.CHROMIUM,
     DIAGNOSTIC_BROWSER_FAMILY.FIREFOX,
+    DIAGNOSTIC_BROWSER_FAMILY.SAFARI,
     DIAGNOSTIC_BROWSER_FAMILY.OTHER,
 ] as const;
 

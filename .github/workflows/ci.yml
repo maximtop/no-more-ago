@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # A merged pull request is checked at its merge commit.
+  CHECKOUT_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+
 # A release reuses this workflow but must not cancel a PR or manual CI run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -23,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm lint
@@ -35,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm typecheck
@@ -47,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm test
@@ -59,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm locales:validate
@@ -71,7 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm release
@@ -88,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - name: Build and validate the local Safari app
