@@ -585,6 +585,9 @@ Known architectural exclusions to improve when their area changes:
   GitHub Release assets, because its artifact is the macOS app archive.
 - Keep the Xcode project free of native code beyond the template handler and
   onboarding window. The extension sends no native messages.
+- Localize the macOS app window and app menu through the two Xcode String
+  Catalogs, `Localizable.xcstrings` and `Main.xcstrings`, for every extension UI
+  locale. Safari artifact validation fails when a localization is missing.
 - Keep GitHub-, Hacker News-, Stack Exchange-, Instagram-, Telegram Web K-, and
   TikTok-, LinkedIn-, Bluesky-, and YouTube-specific selectors, timestamp sources,
   presentation rules, and trusted evidence logic inside their respective

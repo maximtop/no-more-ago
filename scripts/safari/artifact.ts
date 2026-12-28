@@ -13,6 +13,8 @@ import {
     APP_STORE_SIGNING_IDENTITY,
     SAFARI_APP_BUNDLE_IDENTIFIER,
     SAFARI_APP_CATEGORY,
+    SAFARI_APP_LOCALIZATIONS,
+    SAFARI_APP_STRING_TABLES,
     SAFARI_EXTENSION_BUNDLE_IDENTIFIER,
     SAFARI_EXTENSION_RELATIVE_PATH,
 } from './config.ts';
@@ -140,8 +142,12 @@ export function validateSafariArtifact(
         manifestPath,
         path.join(appPath, 'Contents/Resources/AppIcon.icns'),
         path.join(appPath, 'Contents/Resources/PrivacyInfo.xcprivacy'),
-        path.join(appPath, 'Contents/Resources/en.lproj/Localizable.strings'),
         path.join(resourcesPath, 'PrivacyInfo.xcprivacy'),
+        ...SAFARI_APP_LOCALIZATIONS.flatMap((localization) => {
+            return SAFARI_APP_STRING_TABLES.map((table) => {
+                return path.join(appPath, 'Contents/Resources', `${localization}.lproj`, table);
+            });
+        }),
     ]) {
         if (!inspector.exists(required)) {
             throw new Error(`Missing Safari artifact: ${required}`);

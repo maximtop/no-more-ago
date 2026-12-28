@@ -13,7 +13,8 @@
 		49721D453019123A00D9764D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 49721D443019123A00D9764D /* Assets.xcassets */; };
 		49721D4C3019123B00D9764D /* No More Ago Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 49721D4B3019123B00D9764D /* No More Ago Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		49721D513019123B00D9764D /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49721D503019123B00D9764D /* SafariWebExtensionHandler.swift */; };
-		A20000000000000000000007 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = A30000000000000000000001 /* Localizable.strings */; };
+		A20000000000000000000007 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* Localizable.xcstrings */; };
+		A2000000000000000000000B /* Main.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* Main.xcstrings */; };
 		A20000000000000000000009 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000009 /* PrivacyInfo.xcprivacy */; };
 		A2000000000000000000000A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -52,9 +53,10 @@
 		49721D4B3019123B00D9764D /* No More Ago Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "No More Ago Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		49721D503019123B00D9764D /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		49721D523019123B00D9764D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		A10000000000000000000007 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		A10000000000000000000007 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A10000000000000000000009 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1000000000000000000000B /* Main.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Main.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -100,6 +102,7 @@
 				49721D333019123900D9764D /* AppDelegate.swift */,
 				49721D3F3019123900D9764D /* ViewController.swift */,
 				49721D413019123900D9764D /* Main.storyboard */,
+				A1000000000000000000000B /* Main.xcstrings */,
 				49721D443019123A00D9764D /* Assets.xcassets */,
 				A10000000000000000000009 /* PrivacyInfo.xcprivacy */,
 				49721D463019123A00D9764D /* Info.plist */,
@@ -120,7 +123,7 @@
 		A50000000000000000000001 /* Localization */ = {
 			isa = PBXGroup;
 			children = (
-				A30000000000000000000001 /* Localizable.strings */,
+				A10000000000000000000007 /* Localizable.xcstrings */,
 			);
 			path = Localization;
 			sourceTree = "<group>";
@@ -193,7 +196,46 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				ar,
+				bg,
+				bn,
+				ca,
+				cs,
+				da,
+				de,
+				el,
 				en,
+				es,
+				"es-419",
+				fa,
+				fi,
+				fil,
+				fr,
+				he,
+				hi,
+				hr,
+				hu,
+				id,
+				it,
+				ja,
+				ko,
+				ms,
+				nb,
+				nl,
+				pl,
+				"pt-BR",
+				"pt-PT",
+				ro,
+				ru,
+				sk,
+				sr,
+				sv,
+				th,
+				tr,
+				uk,
+				vi,
+				"zh-Hans",
+				"zh-Hant",
 				Base,
 			);
 			mainGroup = 49721D273019123900D9764D;
@@ -217,7 +259,8 @@
 				49721D433019123900D9764D /* Main.storyboard in Resources */,
 				49721D453019123A00D9764D /* Assets.xcassets in Resources */,
 				A20000000000000000000009 /* PrivacyInfo.xcprivacy in Resources */,
-				A20000000000000000000007 /* Localizable.strings in Resources */,
+				A20000000000000000000007 /* Localizable.xcstrings in Resources */,
+				A2000000000000000000000B /* Main.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -288,14 +331,6 @@
 				49721D423019123900D9764D /* Base */,
 			);
 			name = Main.storyboard;
-			sourceTree = "<group>";
-		};
-		A30000000000000000000001 /* Localizable.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				A10000000000000000000007 /* en */,
-			);
-			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

@@ -17,6 +17,8 @@ import {
     APPLE_TEAM_IDENTIFIER,
     SAFARI_APP_BUNDLE_IDENTIFIER,
     SAFARI_APP_CATEGORY,
+    SAFARI_APP_LOCALIZATIONS,
+    SAFARI_APP_STRING_TABLES,
     SAFARI_EXTENSION_BUNDLE_IDENTIFIER,
     SAFARI_EXTENSION_RELATIVE_PATH,
 } from '../../../scripts/safari/config';
@@ -103,7 +105,11 @@ function appStoreApp(): FakeApp {
             MANIFEST,
             path.join(APP, 'Contents/Resources/AppIcon.icns'),
             path.join(APP, 'Contents/Resources/PrivacyInfo.xcprivacy'),
-            path.join(APP, 'Contents/Resources/en.lproj/Localizable.strings'),
+            ...SAFARI_APP_LOCALIZATIONS.flatMap((localization) => {
+                return SAFARI_APP_STRING_TABLES.map((table) => {
+                    return path.join(APP, 'Contents/Resources', `${localization}.lproj`, table);
+                });
+            }),
             path.join(RESOURCES, 'PrivacyInfo.xcprivacy'),
             path.join(RESOURCES, 'background.js'),
             path.join(APP, 'Contents/embedded.provisionprofile'),
@@ -180,6 +186,16 @@ describe('Safari artifact validation', () => {
     it.each<[string, (app: FakeApp) => void, string]>([
         ['a missing extension bundle', (app) => app.files.delete(EXTENSION), 'Missing Safari artifact'],
         ['a missing manifest', (app) => app.files.delete(MANIFEST), 'Missing Safari artifact'],
+        [
+            'a missing localized menu',
+            (app) => app.files.delete(path.join(APP, 'Contents/Resources/zh-Hant.lproj/Main.strings')),
+            'Missing Safari artifact',
+        ],
+        [
+            'missing localized window text',
+            (app) => app.files.delete(path.join(APP, 'Contents/Resources/pt-BR.lproj/Localizable.strings')),
+            'Missing Safari artifact',
+        ],
         [
             'a missing privacy manifest',
             (app) => app.files.delete(path.join(RESOURCES, 'PrivacyInfo.xcprivacy')),

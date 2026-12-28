@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { UI_LOCALES, type UiLocaleCode } from '../../src/shared/i18n/locales.ts';
 import { BROWSER, type BuildMode } from '../build/contracts.ts';
 
 /**
@@ -83,6 +84,28 @@ export const APP_STORE_INSTALLER_IDENTITY = '3rd Party Mac Developer Installer';
  * Architectures every Mac App Store executable must contain, in `lipo` order.
  */
 export const APP_STORE_ARCHITECTURES = ['arm64', 'x86_64'] as const;
+
+/**
+ * Apple localization codes for the extension UI locales whose `_locales` code is not the Apple code
+ * with an underscore in place of the hyphen.
+ */
+const APPLE_LOCALIZATION_OVERRIDES: Partial<Record<UiLocaleCode, string>> = {
+    zh_CN: 'zh-Hans',
+    zh_TW: 'zh-Hant',
+};
+
+/**
+ * Localizations of the containing app, one per extension UI locale, named as Apple names its
+ * `.lproj` folders.
+ */
+export const SAFARI_APP_LOCALIZATIONS: readonly string[] = UI_LOCALES.map(({ code }) => {
+    return APPLE_LOCALIZATION_OVERRIDES[code] ?? code.replace('_', '-');
+});
+
+/**
+ * String tables every containing-app localization must ship: the window text and the main menu.
+ */
+export const SAFARI_APP_STRING_TABLES = ['Localizable.strings', 'Main.strings'] as const;
 
 /**
  * Name of the Mac App Store provisioning profile for the containing app. The Release

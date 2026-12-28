@@ -47,6 +47,7 @@ wraps the Safari output in the macOS app built from `safari/macos`; see
   - [Releasing](#releasing)
   - [Common Tasks](#common-tasks)
     - [Add or Change a Message](#add-or-change-a-message)
+    - [Change the Safari App Text](#change-the-safari-app-text)
     - [Run a Focused Test](#run-a-focused-test)
     - [Verify the Settings Surfaces](#verify-the-settings-surfaces)
     - [Add or Update a Site Adapter](#add-or-update-a-site-adapter)
@@ -480,6 +481,23 @@ playbook.
 5. Run `pnpm locales:audit` before a release to find hardcoded copy and keys no
    source references. The audit test also runs it through `pnpm check`, which
    the release workflow requires.
+
+### Change the Safari App Text
+
+The macOS app window and its app menu are localized separately from the
+extension, through two Xcode String Catalogs:
+
+- `safari/macos/No More Ago/Localization/Localizable.xcstrings` — window text.
+- `safari/macos/No More Ago/No More Ago/Main.xcstrings` — app menu items,
+  keyed by their `Main.storyboard` object IDs.
+
+1. Edit the catalog in Xcode or as JSON, and give every changed key a value in
+   all 40 languages. The catalogs use Apple codes: `pt-BR` for `pt_BR`,
+   `zh-Hans` for `zh_CN`, `zh-Hant` for `zh_TW`.
+2. Have an independent reviewer check the new translations.
+3. Run `pnpm safari:build`. It fails when a localization of the extension UI
+   is missing from the built app, including after a new UI locale is added to
+   `src/shared/i18n/locales.ts`.
 
 ### Run a Focused Test
 
