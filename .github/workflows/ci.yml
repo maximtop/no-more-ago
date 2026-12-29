@@ -89,7 +89,9 @@ jobs:
 
   safari:
     name: Safari
-    runs-on: macos-26
+    # The x64 pool has hosted capacity when arm64 macOS runners are not
+    # assigned; the archive is universal on either architecture.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
