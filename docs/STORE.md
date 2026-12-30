@@ -1,32 +1,40 @@
 # Chrome Web Store Materials
 
 This document contains the materials and current status of the first No More
-Ago Chrome listing. Firefox and Edge listings, translated screenshots, video
-and marquee artwork are outside this package.
+Ago Chrome listing. Firefox and Edge listings, translated screenshots and video
+are outside this package.
 
 ## Current listing status
 
-Chrome Web Store item `pcaimklimkjljhmbfkhidealekkiopbd` was submitted for
-review on 2026-09-11 with version 0.1.0 and is published. On 2026-09-29 the
-public listing showed version 0.1.0, updated 2026-09-13. Version 0.1.1 has not
-been submitted to Chrome.
+Chrome Web Store item `pcaimklimkjljhmbfkhidealekkiopbd` was first submitted
+for review on 2026-09-11 with version 0.1.0 and was published. Version 0.1.1 was
+submitted on 2026-11-16 and was live at the 2026-12-29 dashboard check.
 
-All 40 localized descriptions were saved, reloaded and compared with their
-source files. The global icon, three screenshots and small promotional tile
-were uploaded. The category is Productivity → Tools; distribution is free,
-public and available in all regions. Permission explanations and reviewer test
-instructions are saved. The data-use declarations cover personally
-identifiable information, web history, user activity and website content.
+On 2026-12-29, updated descriptions for 38 locales and one localized screenshot
+for each of them were submitted for review, with automatic publication after
+approval. They were pending review after submission. Those description texts are
+not in `assets/store-listings/`.
+
+For the 0.1.0 submission, all 40 localized descriptions were saved, reloaded and
+compared with their source files. The global icon, three screenshots and small
+promotional tile were uploaded. The category is Productivity → Tools;
+distribution is free, public and available in all regions. Permission
+explanations and reviewer test instructions are saved. The data-use
+declarations cover personally identifiable information, web history, user
+activity and website content.
 
 The privacy, homepage and support links were verified as publicly accessible
-before submission.
+before that submission.
 
-The accepted Chrome archive has SHA-256
+The accepted 0.1.0 Chrome archive has SHA-256
 `5cdc790488a12527db95460edb261b0aba6ef3c092455b5f82cc5c6f2aa02625`.
 It was built from the release source with no runtime changes during listing
-preparation. Finished images are available under `assets/store/chrome/`.
-Screenshots use actual Chrome release-build captures from a clean local
-demonstration and passed independent designer review on 2026-09-05.
+preparation.
+
+The screenshots and promotional tiles under `assets/store/chrome/` are a newer
+set, approved on 2026-12-30 and not yet uploaded. The extension interface in
+them was captured from a build of the `v0.1.1` tag. Pages, people and hostnames
+are invented.
 
 ## Use the descriptions
 
@@ -69,9 +77,10 @@ dashboard on 2026-09-08.
 | Category | Current dashboard selection | Productivity → Tools |
 | Homepage/support/privacy URLs | Links below | Public availability checked separately |
 | Icon | Existing brand export | 128×128 PNG |
-| Screenshots | Three English images | 1280×800 each; within the allowed 1–5 |
+| Screenshots | Four English images | 1280×800 each; within the allowed 1–5 |
 | Small promotional tile | English visual package | 440×280; global, not locale-specific |
-| Video/marquee | Deferred | Not produced in this increment |
+| Marquee promotional tile | English visual package | 1400×560; global, not locale-specific |
+| Video | Deferred | Not produced in this increment |
 | Search keywords | Not applicable | No Edge/App Store keyword fields |
 
 The 4,000-character long-description budget is an editorial choice. The live
@@ -95,23 +104,27 @@ Use `nb.txt` for Chrome's `no` locale and `he.txt` for its `iw` locale. The
 dashboard displays regional codes with hyphens, for example `pt-BR` for
 `pt_BR.txt` and `es-419` for `es_419.txt`.
 
-Use the English screenshot set and promotional tile as the global images.
+Use the English screenshot set and promotional tiles as the global images.
 
 ## Ready-to-upload images
 
-Use the finished files in `assets/store/chrome/`:
+Use the finished files in `assets/store/chrome/`. Upload the screenshots in
+numeric order.
 
 | File | Purpose | Dimensions |
 | --- | --- | --- |
-| `replacement.png` | Before/after timestamp example | 1280×800 |
-| `control.png` | Date format and time-zone settings | 1280×800 |
-| `appearance.png` | Light and dark popup themes | 1280×800 |
-| `promo.png` | Small promotional tile | 440×280 |
+| `screenshot-1-replacement.png` | Before/after timestamp example | 1280×800 |
+| `screenshot-2-site-control.png` | Per-site switch in the popup | 1280×800 |
+| `screenshot-3-format.png` | Date format and time-zone settings | 1280×800 |
+| `screenshot-4-themes.png` | Light and dark settings page | 1280×800 |
+| `small-promo-tile.png` | Small promotional tile | 440×280 |
+| `marquee.png` | Marquee promotional tile | 1400×560 |
 | `icon.png` | Store icon | 128×128 |
 
-The screenshots show real release-build behavior in a local demonstration.
-The displayed hostname is a local test hostname. Green framing and the
-Before/After arrow are promotional annotations outside the captured interface.
+The screenshots and promotional tiles are 24-bit RGB PNGs without alpha.
+Captions, Before/After labels, the arrow, date highlights, green outlines and
+the large date on the third screenshot are promotional annotations outside the
+captured interface.
 
 ## Shared links and publication state
 

@@ -51,9 +51,10 @@ not through a published GitHub Release asset.
 
 ## Product page
 
-The product page uses the name and summary from the packaged locale catalogs,
-the detailed descriptions in `assets/store-listings/`, and the English image
-set in `assets/store/chrome/`.
+The product page uses the name and summary from the packaged locale catalogs
+and the detailed descriptions in `assets/store-listings/`. The images in
+`assets/store/chrome/` are the Chrome Web Store set and have not been uploaded
+to Firefox Add-ons.
 
 - Category: Appearance
 - Homepage: https://github.com/maximtop/no-more-ago
