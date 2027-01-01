@@ -6,5 +6,4 @@ Działa z obsługiwanymi standardowymi znacznikami czasu i wybranymi integracjam
 
 Ustawienia pozostają w przeglądarce. Opcjonalne dzienniki diagnostyczne są zapisywane lokalnie. Obsługa Bluesky wysyła anonimowe żądania do jego publicznego API w celu uzyskania znaczników czasu publicznych wpisów. Bez kont i telemetrii.
 
-0.1.0
-Pierwsze wydanie: dokładne daty dla obsługiwanych względnych znaczników czasu, ustawienia daty i strefy czasowej, kontrola witryn, jasny i ciemny wygląd oraz interfejs w 40 językach.
+https://github.com/maximtop/no-more-ago

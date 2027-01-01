@@ -6,5 +6,4 @@ Funktioniert mit unterstützten Standardzeitstempeln und ausgewählten Website-I
 
 Einstellungen bleiben in deinem Browser. Optionale Diagnoseprotokolle werden lokal gespeichert. Für Zeitstempel öffentlicher Bluesky-Beiträge sendet die Erweiterung anonyme Anfragen an die öffentliche API von Bluesky. Keine Konten oder Telemetrie.
 
-0.1.0
-Erste Veröffentlichung: genaue Datumsangaben für unterstützte relative Zeitstempel, Datums- und Zeitzoneneinstellungen, Website-Steuerung, helles und dunkles Design sowie eine Oberfläche in 40 Sprachen.
+https://github.com/maximtop/no-more-ago

@@ -6,5 +6,4 @@ Fungerer med støttede standardtidsstempler og utvalgte nettstedsintegrasjoner. 
 
 Innstillingene blir i nettleseren din. Valgfrie diagnostikklogger lagres lokalt. Støtten for Bluesky sender anonyme forespørsler til det offentlige API-et for tidsstempler fra offentlige innlegg. Ingen kontoer og ingen telemetri.
 
-0.1.0
-Første versjon: nøyaktige datoer for støttede relative tidsstempler, dato- og tidssoneinnstillinger, nettstedskontroller, lyst og mørkt utseende og et grensesnitt på 40 språk.
+https://github.com/maximtop/no-more-ago

@@ -6,5 +6,4 @@ Desteklenen standart zaman damgaları ve belirli web sitesi entegrasyonlarıyla 
 
 Ayarlar tarayıcınızda kalır. İsteğe bağlı tanılama günlükleri yerel olarak saklanır. Bluesky desteği, herkese açık gönderilerin zaman damgalarını almak için hizmetin herkese açık API'sine anonim istekler gönderir. Hesap veya telemetri yoktur.
 
-0.1.0
-İlk sürüm: desteklenen göreli zaman damgaları için tam tarihler, tarih ve saat dilimi ayarları, site denetimleri, açık ve koyu görünüm ve 40 dilde arayüz.
+https://github.com/maximtop/no-more-ago

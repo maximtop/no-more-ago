@@ -6,5 +6,4 @@ Works with supported standard timestamps and selected website integrations. Comp
 
 Settings stay in your browser. Optional diagnostic logs are stored locally. Bluesky support makes anonymous requests to its public API for public post timestamps. No accounts or telemetry.
 
-0.1.0
-First release: exact dates for supported relative timestamps, date and time-zone settings, site controls, light and dark appearance, and an interface in 40 languages.
+https://github.com/maximtop/no-more-ago

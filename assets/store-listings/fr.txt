@@ -6,5 +6,4 @@ Fonctionne avec les horodatages standards pris en charge et certaines intégrati
 
 Les paramètres restent dans votre navigateur. Les journaux de diagnostic facultatifs sont conservés localement. Pour afficher les horodatages des publications publiques sur Bluesky, l’extension envoie des requêtes anonymes à l’API publique de Bluesky. Sans compte ni télémétrie.
 
-0.1.0
-Première version : dates exactes pour les horodatages relatifs pris en charge, réglages de date et de fuseau horaire, contrôle des sites, apparence claire et sombre et interface en 40 langues.
+https://github.com/maximtop/no-more-ago

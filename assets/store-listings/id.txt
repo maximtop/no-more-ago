@@ -6,5 +6,4 @@ Bekerja dengan stempel waktu standar yang didukung dan integrasi situs web terte
 
 Pengaturan tetap berada di browser Anda. Log diagnostik opsional disimpan secara lokal. Fitur Bluesky mengirim permintaan anonim ke API publiknya untuk stempel waktu postingan publik. Tanpa akun atau telemetri.
 
-0.1.0
-Rilis pertama: tanggal yang tepat untuk stempel waktu relatif yang didukung, pengaturan tanggal dan zona waktu, kontrol situs, tampilan terang dan gelap, serta antarmuka dalam 40 bahasa.
+https://github.com/maximtop/no-more-ago

@@ -6,5 +6,4 @@ Funguje s podporovanými standardními časovými údaji a vybranými integracem
 
 Nastavení zůstávají v prohlížeči. Volitelné diagnostické protokoly se ukládají místně. Podpora Bluesky odesílá anonymní požadavky na jeho veřejné API pro získání časových údajů veřejných příspěvků. Bez účtů a telemetrie.
 
-0.1.0
-První vydání: přesná data pro podporované relativní časové údaje, nastavení data a časového pásma, ovládání webů, světlý a tmavý vzhled a rozhraní ve 40 jazycích.
+https://github.com/maximtop/no-more-ago

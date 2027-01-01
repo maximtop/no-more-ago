@@ -6,5 +6,4 @@ Werkt met ondersteunde standaardtijdstempels en bepaalde website-integraties. Co
 
 Instellingen blijven in je browser. Optionele diagnoselogboeken worden lokaal opgeslagen. Voor tijdstempels van openbare Bluesky-berichten stuurt de extensie anonieme verzoeken naar de openbare API van Bluesky. Geen accounts of telemetrie.
 
-0.1.0
-Eerste versie: exacte datums voor ondersteunde relatieve tijdstempels, datum- en tijdzone-instellingen, sitebeheer, lichte en donkere weergave en een interface in 40 talen.
+https://github.com/maximtop/no-more-ago
