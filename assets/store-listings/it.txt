@@ -6,5 +6,4 @@ Funziona con timestamp standard supportati e alcune integrazioni con siti web. L
 
 Le impostazioni restano nel browser. I registri diagnostici facoltativi sono salvati localmente. Il supporto per Bluesky invia richieste anonime alla sua API pubblica per i timestamp dei post pubblici. Nessun account e nessuna telemetria.
 
-0.1.0
-Prima versione: date esatte per timestamp relativi supportati, impostazioni di data e fuso orario, controllo dei siti, aspetto chiaro e scuro e interfaccia in 40 lingue.
+https://github.com/maximtop/no-more-ago

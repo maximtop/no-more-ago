@@ -6,5 +6,4 @@ Hoạt động với các dấu thời gian tiêu chuẩn được hỗ trợ v�
 
 Cài đặt được giữ trong trình duyệt. Nhật ký chẩn đoán tùy chọn được lưu cục bộ. Tính năng hỗ trợ Bluesky gửi yêu cầu ẩn danh tới API công khai của dịch vụ để lấy dấu thời gian của bài đăng công khai. Không có tài khoản hay dữ liệu đo từ xa.
 
-0.1.0
-Bản phát hành đầu tiên: ngày chính xác cho dấu thời gian tương đối được hỗ trợ, cài đặt ngày và múi giờ, kiểm soát trang web, giao diện sáng và tối, cùng giao diện bằng 40 ngôn ngữ.
+https://github.com/maximtop/no-more-ago

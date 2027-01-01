@@ -6,5 +6,4 @@ Támogatott szabványos időbélyegekkel és egyes webhely-integrációkkal műk
 
 A beállítások a böngészőben maradnak. Az opcionális diagnosztikai naplók helyben tárolódnak. A Bluesky támogatása névtelen kéréseket küld a szolgáltatás nyilvános API-jának a nyilvános bejegyzések időbélyegeinek lekéréséhez. Fiókok és telemetria nélkül.
 
-0.1.0
-Első kiadás: pontos dátumok a támogatott relatív időbélyegekhez, dátum- és időzóna-beállítások, webhelyvezérlés, világos és sötét megjelenés, valamint felület 40 nyelven.
+https://github.com/maximtop/no-more-ago

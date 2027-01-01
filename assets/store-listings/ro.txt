@@ -6,5 +6,4 @@ Funcționează cu marcaje de timp standard acceptate și anumite integrări cu s
 
 Setările rămân în browser. Jurnalele de diagnosticare opționale sunt stocate local. Suportul pentru Bluesky trimite cereri anonime către API-ul său public pentru marcajele de timp ale postărilor publice. Fără conturi sau telemetrie.
 
-0.1.0
-Prima versiune: date exacte pentru marcajele de timp relative acceptate, setări pentru dată și fus orar, controlul site-urilor, aspect luminos și întunecat și interfață în 40 de limbi.
+https://github.com/maximtop/no-more-ago

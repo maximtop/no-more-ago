@@ -6,5 +6,4 @@ Radi s podržanim standardnim vremenskim oznakama i odabranim integracijama web-
 
 Postavke ostaju u vašem pregledniku. Neobavezni dijagnostički zapisi pohranjuju se lokalno. Podrška za Bluesky šalje anonimne zahtjeve njegovu javnom API-ju za dohvat vremenskih oznaka javnih objava. Bez računa ili telemetrije.
 
-0.1.0
-Prvo izdanje: točni datumi za podržane relativne vremenske oznake, postavke datuma i vremenske zone, upravljanje web-mjestima, svijetli i tamni izgled te sučelje na 40 jezika.
+https://github.com/maximtop/no-more-ago

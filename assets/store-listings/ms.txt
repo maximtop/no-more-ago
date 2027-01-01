@@ -6,5 +6,4 @@ Berfungsi dengan cap masa standard yang disokong dan integrasi laman web tertent
 
 Tetapan kekal dalam pelayar anda. Log diagnostik pilihan disimpan secara setempat. Ciri sokongan Bluesky menghantar permintaan tanpa nama kepada API awamnya untuk cap masa siaran awam. Tiada akaun atau telemetri.
 
-0.1.0
-Keluaran pertama: tarikh tepat untuk cap masa relatif yang disokong, tetapan tarikh dan zon waktu, kawalan laman, penampilan cerah dan gelap serta antara muka dalam 40 bahasa.
+https://github.com/maximtop/no-more-ago

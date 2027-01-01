@@ -6,5 +6,4 @@ Funciona com marcações de tempo padrão compatíveis e determinadas integraç�
 
 As configurações ficam no seu navegador. Registros de diagnóstico opcionais são armazenados localmente. O suporte ao Bluesky faz solicitações anônimas à API pública do Bluesky para obter datas e horários de publicações públicas. Sem contas nem telemetria.
 
-0.1.0
-Primeira versão: datas exatas para marcações de tempo relativas compatíveis, configurações de data e fuso horário, controle de sites, aparência clara e escura e interface em 40 idiomas.
+https://github.com/maximtop/no-more-ago

@@ -6,5 +6,4 @@ Gumagana sa mga sinusuportahang karaniwang timestamp at piling integrasyon ng we
 
 Nananatili sa browser mo ang mga setting. Lokal na iniimbak ang mga opsyonal na diagnostic log. Nagpapadala ang feature para sa Bluesky ng mga anonymous na request sa pampublikong API nito para sa mga timestamp ng pampublikong post. Walang account o telemetry.
 
-0.1.0
-Unang release: eksaktong mga petsa para sa sinusuportahang relatibong timestamp, mga setting ng petsa at time zone, kontrol sa mga site, maliwanag at madilim na hitsura, at interface sa 40 wika.
+https://github.com/maximtop/no-more-ago

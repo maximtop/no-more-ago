@@ -24,8 +24,7 @@ when built with the documented commands. Review notes are in
 Version 0.1.1 was released on 2026-09-15 and is the current public version
 (file `5032635`, SHA-256
 `41bc3810493d438977859fb9a0559932e1ebee591522c79273d9b3cebeb407ea`).
-Version 0.1.0 remains listed as an older version. The AMO description still
-ends with the 0.1.0 release notes.
+Version 0.1.0 remains listed as an older version.
 
 ## Public verification — September 15, 2026
 
@@ -51,15 +50,22 @@ not through a published GitHub Release asset.
 
 ## Product page
 
-The product page uses the name and summary from the packaged locale catalogs,
-the detailed descriptions in `assets/store-listings/`, and the English image
-set in `assets/store/chrome/`.
+The product page uses the name and summary from the packaged locale catalogs
+and the detailed descriptions in `assets/store-listings/`. The public
+descriptions matched those files on 2027-01-01, except that the Persian page has
+no zero-width non-joiners.
+
+The screenshot is the English "See the actual date." picture that the Chrome
+listing also showed on that date. It is not in the repository. The screenshots
+and promotional tiles in `assets/store/chrome/` are the Chrome Web Store set and
+have not been uploaded to Firefox Add-ons.
 
 - Category: Appearance
 - Homepage: https://github.com/maximtop/no-more-ago
 - Support: https://github.com/maximtop/no-more-ago/issues
 - License: All Rights Reserved
-- Media: one custom icon and three 1280x800 screenshots
+- Media: one custom icon (`src/assets/icons/icon-128.png`) and one 1280x800
+  screenshot
 - Support email: omitted from the public listing
 
 The privacy policy and reviewer notes disclose the limited anonymous Bluesky
@@ -74,19 +80,18 @@ ar bg bn ca cs da de el en es es_419 fa fi fil fr he hi hr hu id it
 ja ko ms nb nl pl pt_BR pt_PT ro ru sk sr sv th tr uk vi zh_CN zh_TW
 ```
 
-AMO offers product-page localization for 28 members of that set. Detailed
-descriptions were saved and reloaded for every one of them:
+On 2027-01-01 the public product page had descriptions in 30 AMO locales:
 
 ```text
-cs de el en-US es-ES fi fr he hr hu it ja ko nb-NO nl pl pt-BR pt-PT
-ro ru sk sr sv-SE tr uk vi zh-CN zh-TW
+cs de el en-US es-ES es-MX fa fi fr he hr hu it ja ko nb-NO nl pl
+pt-BR pt-PT ro ru sk sr sv-SE tr uk vi zh-CN zh-TW
 ```
 
-AMO does not offer separate product-page locales for these 12 packaged UI
-locales:
+The `es-MX` page uses `es_419.txt`. These 10 packaged UI locales have no
+separate AMO product page:
 
 ```text
-ar bg bn ca da es-419 fa fil hi id ms th
+ar bg bn ca da fil hi id ms th
 ```
 
 Those catalogs remain included in the extension and are selected by Firefox

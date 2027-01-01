@@ -6,5 +6,4 @@ Toimii tuettujen standardimuotoisten aikaleimojen ja valittujen sivustointegraat
 
 Asetukset pysyvät selaimessasi. Valinnaiset diagnostiikkalokit tallennetaan paikallisesti. Bluesky-tuki tekee anonyymejä pyyntöjä sen julkiseen API-rajapintaan julkisten julkaisujen aikaleimoja varten. Ei tilejä eikä telemetriaa.
 
-0.1.0
-Ensimmäinen julkaisu: tarkat päivämäärät tuetuille suhteellisille aikaleimoille, päivämäärä- ja aikavyöhykeasetukset, sivustovalinnat, vaalea ja tumma ulkoasu sekä käyttöliittymä 40 kielellä.
+https://github.com/maximtop/no-more-ago

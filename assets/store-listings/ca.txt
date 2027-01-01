@@ -6,5 +6,4 @@ Funciona amb marques de temps estàndard compatibles i determinades integracions
 
 La configuració es desa al navegador. Els registres de diagnòstic opcionals es desen localment. La compatibilitat amb Bluesky fa peticions anònimes a la seva API pública per obtenir marques de temps de publicacions públiques. Sense comptes ni telemetria.
 
-0.1.0
-Primera versió: dates exactes per a marques de temps relatives compatibles, configuració de data i zona horària, control de llocs, aparença clara i fosca i interfície en 40 idiomes.
+https://github.com/maximtop/no-more-ago
