@@ -7,3 +7,8 @@ coverage/
 
 # Store deployment downloads (deploy-*.yml)
 store-upload/
+
+# Apple signing material named in docs/APP_STORE.md
+*.p8
+*.p12
+*.provisionprofile

@@ -17,22 +17,19 @@ import {
     AMO_APPROVAL_NOTES_SUMMARY,
     AMO_REVIEW_NOTES_PATH,
     RELEASE_ASSET_PREFIX,
-    RELEASE_TAG_PATTERN,
     Store,
     STORE_TARGETS,
     STORE_UPLOAD_DIRECTORY,
 } from './constants';
 import {
-    releaseVersion,
-    requireConfiguration,
     verifyAmoNotes,
     verifyChecksum,
     verifyManifest,
     verifySource,
 } from './release';
+import { resolveRelease } from './resolve';
 
 import type { StoreTarget } from './constants';
-import type { PublishedRelease } from './release';
 
 /**
  * Store identifiers and credentials each target needs before any asset is downloaded.
@@ -117,40 +114,20 @@ export const prepare = (env: NodeJS.ProcessEnv = process.env): void => {
     // Widened on purpose: repositories with a single store target would otherwise fail to
     // type-check the Firefox-specific branches below.
     const store: string = browser;
-    requireConfiguration(['GITHUB_REPOSITORY', 'GITHUB_OUTPUT', 'GH_TOKEN'], env);
-    const repository = env.GITHUB_REPOSITORY ?? '';
-    const output = env.GITHUB_OUTPUT ?? '';
-    const tag = env.INPUT_TAG?.trim();
-    if (tag && !RELEASE_TAG_PATTERN.test(tag)) {
-        throw new Error('Release tag must match vX.Y.Z');
-    }
-    const viewArgs = [
-        'release', 'view', ...(tag ? [tag] : []),
-        '--repo', repository, '--json', 'tagName,isDraft,isPrerelease',
-    ];
-    const releaseJson = execFileSync('gh', viewArgs, { encoding: 'utf8' });
-    const release = JSON.parse(releaseJson) as PublishedRelease;
-    const version = releaseVersion(release);
-    requireConfiguration(STORE_CONFIGURATION[browser] ?? [], env);
-    execFileSync('git', ['fetch', '--no-tags', 'origin', 'master']);
-    const revParse = ['rev-parse', 'FETCH_HEAD^{commit}'];
-    const master = execFileSync('git', revParse, { encoding: 'utf8' }).trim();
-    execFileSync('git', ['fetch', '--no-tags', 'origin', `refs/tags/${release.tagName}`]);
-    const tagCommit = execFileSync('git', revParse, { encoding: 'utf8' }).trim();
-    execFileSync('git', ['merge-base', '--is-ancestor', tagCommit, master]);
-    const pkg = JSON.parse(execFileSync('git', ['show', `${tagCommit}:package.json`], {
-        encoding: 'utf8',
-    })) as { version?: unknown };
-    if (pkg.version !== version) {
-        throw new Error('Tagged package.json version does not match release tag');
-    }
+    const {
+        repository,
+        output,
+        tag,
+        version,
+        commit,
+    } = resolveRelease(env, STORE_CONFIGURATION[browser] ?? []);
     mkdirSync(STORE_UPLOAD_DIRECTORY, { recursive: true });
     const archive = `${RELEASE_ASSET_PREFIX}-${version}-${browser}.zip`;
     const source = `${RELEASE_ASSET_PREFIX}-${version}-source.zip`;
     const assets = [archive, ...(store === Store.Firefox ? [source] : [])];
     const patterns = [...assets, CHECKSUMS_FILE].flatMap((name) => ['--pattern', name]);
     execFileSync('gh', [
-        'release', 'download', release.tagName,
+        'release', 'download', tag,
         '--repo', repository, '--dir', STORE_UPLOAD_DIRECTORY, ...patterns,
     ]);
     const checksums = readFileSync(path.join(STORE_UPLOAD_DIRECTORY, CHECKSUMS_FILE), 'utf8');
@@ -163,7 +140,7 @@ export const prepare = (env: NodeJS.ProcessEnv = process.env): void => {
         const instructions = verifySource(sourceBytes, version, false);
         // Empty notes mark a release source without reviewer instructions; preflight refuses to
         // submit a new version with them.
-        const notes = instructions.trim() ? approvalNotes(repository, release.tagName) : '';
+        const notes = instructions.trim() ? approvalNotes(repository, tag) : '';
         // `status` only reads AMO, so it must not depend on notes that are never sent.
         if (mode !== DeployMode.Status) {
             verifyAmoNotes(notes);
@@ -172,10 +149,10 @@ export const prepare = (env: NodeJS.ProcessEnv = process.env): void => {
     }
     appendFileSync(
         output,
-        `tag=${release.tagName}\nversion=${version}\nasset=${archive}\nsource=${source}\n`,
+        `tag=${tag}\nversion=${version}\nasset=${archive}\nsource=${source}\n`,
     );
     process.stdout.write(
-        `Verified ${release.tagName} (${tagCommit}) for ${browser} in ${mode} mode: `
+        `Verified ${tag} (${commit}) for ${browser} in ${mode} mode: `
         + `${assets.join(', ')}\n`,
     );
 };

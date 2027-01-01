@@ -214,7 +214,7 @@ describe.each(STORE_TARGETS)('release preparation protocol for %s', (target) => 
         });
         expect(() => {
             prepare(envFor(target));
-        }).toThrow('not an ancestor');
+        }).toThrow('reachable from master');
         expect(downloadArguments()).toBeUndefined();
         expect(appendFileSync).not.toHaveBeenCalled();
     });

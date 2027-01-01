@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # A merged pull request is checked at its merge commit.
+  CHECKOUT_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+
 # A release reuses this workflow but must not cancel a PR or manual CI run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
@@ -23,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm lint
@@ -35,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm typecheck
@@ -47,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - name: Test Chrome deployment workflow
@@ -61,7 +65,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm locales:validate
@@ -73,7 +77,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.merged && github.event.pull_request.merge_commit_sha || github.sha }}
+          ref: ${{ env.CHECKOUT_REF }}
           persist-credentials: false
       - uses: ./.github/actions/setup-toolchain
       - run: pnpm release
@@ -83,10 +87,27 @@ jobs:
           asset-prefix: no-more-ago
           locale-dir: src/_locales
 
+  safari:
+    name: Safari
+    # The x64 pool has hosted capacity when arm64 macOS runners are not
+    # assigned; the archive is universal on either architecture.
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.CHECKOUT_REF }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup-toolchain
+      - name: Build and validate the local Safari app
+        run: pnpm safari:build
+      - name: Build and validate the unsigned App Store archive
+        run: pnpm safari:archive --unsigned
+
   check:
     name: check
     if: always()
-    needs: [lint, typecheck, test, package, locales]
+    needs: [lint, typecheck, test, package, locales, safari]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -97,5 +118,6 @@ jobs:
             needs.typecheck.result == 'success' &&
             needs.test.result == 'success' &&
             needs.package.result == 'success' &&
-            needs.locales.result == 'success' }}
+            needs.locales.result == 'success' &&
+            needs.safari.result == 'success' }}
         run: test "$PASSED" = true

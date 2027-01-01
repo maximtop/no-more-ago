@@ -37,6 +37,12 @@ gh workflow run deploy-stores.yml -f target=firefox -f tag=vX.Y.Z -f mode=submit
 | Edge | `validate`, `upload`, `submit` | `upload` fills the draft; `submit` also requests certification. |
 | Firefox | `validate`, `status`, `submit` | `status` reads review state; `submit` uploads package, source, and short reviewer notes that link the full instructions. |
 
+The Mac App Store is outside this boundary: `deploy-mac-app-store.yml`
+verifies the release the same way and then builds the macOS app from the
+release tag, because the store takes an Xcode archive rather than a ZIP. Its
+modes are `validate` and `upload`; `upload` delivers a build and requests no
+review. See [Mac App Store](APP_STORE.md).
+
 For Chrome, choose `publish_policy=staged` in **Deploy Chrome Web Store** or
 `chrome_publish_policy=staged` in **Deploy stores** to publish manually in the
 Developer Dashboard within 30 days of approval. If the staged version expires
@@ -59,8 +65,12 @@ The deployment consists of these files:
 - `.github/workflows/deploy-chrome-store.yml`
 - `.github/workflows/deploy-edge-addons.yml`
 - `.github/workflows/deploy-firefox-amo.yml`
+- `.github/workflows/deploy-mac-app-store.yml`
 - `scripts/deploy/cli.ts`
 - `scripts/deploy/prepare.ts`
+- `scripts/deploy/resolve.ts`
+- `scripts/deploy/mac-app-store.ts`
+- `scripts/deploy/mac-app-store-cli.ts`
 - `scripts/deploy/release.ts`
 - `scripts/deploy/firefox.ts`
 - `scripts/deploy/firefox-cli.ts`
